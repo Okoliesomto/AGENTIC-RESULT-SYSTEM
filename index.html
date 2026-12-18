@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentic Result System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;500;600&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper:    #faf6f0;
+      --paper2:   #f3ede3;
+      --paper3:   #ede4d5;
+      --ink:      #1c1510;
+      --ink2:     #3d3228;
+      --ink3:     #6b5e50;
+      --ink4:     #9d8e7e;
+      --rule:     rgba(60,40,20,.12);
+      --rule-hi:  rgba(60,40,20,.25);
+      --gold:     #b07d2e;
+      --gold-bg:  rgba(176,125,46,.08);
+      --gold-bd:  rgba(176,125,46,.25);
+      --red:      #a0392a;
+      --red-bg:   rgba(160,57,42,.07);
+      --red-bd:   rgba(160,57,42,.22);
+      --green:    #2e6e4a;
+      --green-bg: rgba(46,110,74,.07);
+      --green-bd: rgba(46,110,74,.22);
+      --blue:     #2a5a8c;
+      --blue-bg:  rgba(42,90,140,.06);
+      --display:  'Cormorant Garamond', Georgia, serif;
+      --mono:     'IBM Plex Mono', monospace;
+      --body:     'Source Serif 4', Georgia, serif;
+      --sidebar:  248px;
+      --r:        4px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { height: 100%; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 15px;
+      line-height: 1.6;
+      display: grid;
+      grid-template-columns: var(--sidebar) 1fr;
+      min-height: 100vh;
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      background: var(--ink);
+      color: var(--paper);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+
+    .brand {
+      padding: 28px 22px 22px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .brand-eyebrow {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      margin-bottom: 8px;
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .brand h1 em { font-style: normal; color: #c9a05a; }
+    .brand p {
+      font-size: 11px;
+      color: rgba(255,255,255,.38);
+      line-height: 1.6;
+      font-family: var(--mono);
+      font-weight: 300;
+    }
+
+    .nav-group { padding: 18px 0 6px; }
+    .nav-group-label {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.28);
+      padding: 0 22px;
+      margin-bottom: 4px;
+    }
+
+    .navbtn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 22px;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,.5);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: left;
+      position: relative;
+    }
+    .navbtn::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 2px;
+      background: #c9a05a;
+      border-radius: 1px;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .navbtn:hover { color: rgba(255,255,255,.82); background: rgba(255,255,255,.04); }
+    .navbtn.active { color: #c9a05a; background: rgba(201,160,90,.08); }
+    .navbtn.active::before { opacity: 1; }
+    .nav-ico { font-size: 12px; width: 14px; text-align: center; flex-shrink: 0; opacity: .6; }
+    .navbtn.active .nav-ico { opacity: 1; }
+
+    .agentbtn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 22px;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,.38);
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: left;
+    }
+    .agentbtn .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+    .agentbtn:hover { color: rgba(255,255,255,.65); }
+    .agentbtn.active { color: #c9a05a; }
+    .agentbtn.active .dot { background: #c9a05a; box-shadow: 0 0 5px #c9a05a; }
+
+    .status-panel {
+      margin-top: auto;
+      padding: 18px 22px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .status-label {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.25);
+      margin-bottom: 10px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      font-size: 11px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row span:first-child { color: rgba(255,255,255,.35); font-family: var(--mono); }
+    .stat-row span:last-child { color: rgba(255,255,255,.7); font-family: var(--mono); }
+    .live-dot {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+      margin-right: 5px;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ─── Main ─── */
+    .main {
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: thin;
+      scrollbar-color: var(--paper3) transparent;
+    }
+
+    /* ─── Topbar ─── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250,246,240,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      padding: 13px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--ink4);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      margin-bottom: -1px;
+    }
+    .pill:hover { color: var(--ink2); }
+    .pill.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ─── Content ─── */
+    .content { padding: 36px 40px; flex: 1; max-width: 1200px; }
+
+    /* ─── Panels ─── */
+    .panel { display: none; }
+    .panel.active { display: block; animation: reveal .2s ease; }
+    @keyframes reveal { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+    /* ─── Hero ─── */
+    .hero { margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+    .hero-kicker {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .hero h2 {
+      font-family: var(--display);
+      font-size: 38px;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .hero p { color: var(--ink3); font-size: 14px; max-width: 560px; }
+
+    /* ─── Section label ─── */
+    .sect-label {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--ink4);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 22px 24px;
+    }
+    .card-title {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* ─── Grid ─── */
+    .grid2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+    .auto-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; }
+    .stack { display: grid; gap: 12px; }
+
+    /* ─── Metric ─── */
+    .metric {
+      background: var(--paper2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 18px;
+      position: relative;
+    }
+    .metric::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      border-radius: 0 0 var(--r) var(--r);
+      opacity: .5;
+    }
+    .metric .k {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--ink4);
+      margin-bottom: 10px;
+    }
+    .metric .v {
+      font-family: var(--display);
+      font-size: 32px;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    /* ─── Mini card ─── */
+    .mini {
+      background: var(--paper2);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--r) var(--r) 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--ink2);
+      line-height: 1.5;
+    }
+
+    /* ─── Input ─── */
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--rule-hi);
+      border-radius: var(--r);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-bg);
+    }
+    .input::placeholder { color: var(--ink4); }
+
+    /* ─── Buttons ─── */
+    .btn {
+      padding: 0 24px;
+      min-height: 44px;
+      border: none;
+      border-radius: var(--r);
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--ink2); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(28,21,16,.2); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn2 {
+      padding: 8px 14px;
+      border: 1px solid var(--rule-hi);
+      border-radius: var(--r);
+      background: var(--paper2);
+      color: var(--ink3);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn2:hover { background: var(--paper3); color: var(--ink); }
+
+    /* ─── Chips ─── */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 12px;
+      border: 1px solid var(--rule-hi);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink3);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .chip:hover { background: var(--paper2); color: var(--ink); border-color: var(--rule-hi); }
+    .chip.active { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); }
+
+    /* ─── Query layout ─── */
+    .query-box { display: grid; gap: 14px; }
+    .query-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+    /* ─── Table ─── */
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink4);
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--rule-hi);
+      text-align: left;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 13px;
+      color: var(--ink2);
+    }
+    tr:hover td { background: var(--paper2); }
+    tr:last-child td { border-bottom: none; }
+
+    /* ─── Bar ─── */
+    .bar-wrap { margin-bottom: 13px; }
+    .bar-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+    .bar-lbl { font-size: 13px; color: var(--ink2); }
+    .bar-val { font-family: var(--mono); font-size: 11px; color: var(--ink3); }
+    .bar {
+      height: 3px;
+      background: var(--paper3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill {
+      display: block;
+      height: 100%;
+      background: var(--gold);
+      border-radius: 999px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+    }
+    .fill-warn { background: var(--red); }
+
+    /* ─── Tags ─── */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .08em;
+      border: 1px solid;
+      text-transform: uppercase;
+    }
+    .tag-ok { color: var(--green); border-color: var(--green-bd); background: var(--green-bg); }
+    .tag-err { color: var(--red); border-color: var(--red-bd); background: var(--red-bg); }
+    .tag-gold { color: var(--gold); border-color: var(--gold-bd); background: var(--gold-bg); }
+    .tag-blue { color: var(--blue); border-color: rgba(42,90,140,.25); background: var(--blue-bg); }
+
+    /* ─── Report block ─── */
+    .report {
+      white-space: pre-wrap;
+      background: var(--paper2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.75;
+      color: var(--ink3);
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    /* ─── Empty ─── */
+    .empty {
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--ink4);
+      font-size: 13px;
+      font-family: var(--mono);
+      border: 1px dashed var(--rule-hi);
+      border-radius: var(--r);
+      font-style: italic;
+    }
+
+    /* ─── Result block ─── */
+    .result-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .result-hd h3 {
+      font-family: var(--display);
+      font-size: 24px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .result-intent {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink4);
+      margin-top: 4px;
+    }
+    .result-intent span { color: var(--gold); }
+
+    /* ─── Form ─── */
+    .formgrid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+    .subjectrow { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; margin-bottom: 8px; animation: reveal .18s ease; }
+    .msg { display: none; padding: 11px 14px; border-radius: var(--r); font-size: 13px; font-family: var(--mono); margin-top: 12px; }
+    .msg.show { display: flex; align-items: center; gap: 8px; }
+    .msg.ok { background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green); }
+    .msg.err { background: var(--red-bg); border: 1px solid var(--red-bd); color: var(--red); }
+
+    /* ─── Student cards ─── */
+    .student-card {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 20px;
+      transition: all .2s;
+    }
+    .student-card:hover { border-color: var(--rule-hi); box-shadow: 0 4px 20px rgba(28,21,16,.07); transform: translateY(-2px); }
+    .student-card .s-name { font-family: var(--display); font-size: 20px; font-weight: 600; font-style: italic; margin-bottom: 2px; }
+    .student-card .s-id { font-family: var(--mono); font-size: 10px; color: var(--ink4); margin-bottom: 14px; }
+    .student-card .s-score { font-family: var(--display); font-size: 40px; font-weight: 700; color: var(--gold); line-height: 1; margin-bottom: 2px; }
+    .student-card .s-sub { font-size: 11px; font-family: var(--mono); color: var(--ink4); margin-bottom: 14px; }
+    .student-card .divider { height: 1px; background: var(--rule); margin-bottom: 12px; }
+
+    /* ─── History ─── */
+    .history-row {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      transition: all .15s;
+    }
+    .history-row:hover { border-color: var(--rule-hi); }
+    .hist-num {
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--ink4);
+      text-align: center;
+    }
+    .hist-q { font-size: 14px; color: var(--ink); margin-bottom: 3px; }
+    .hist-ts { font-family: var(--mono); font-size: 10px; color: var(--ink4); }
+
+    /* ─── Agent cards ─── */
+    .agent-card {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 18px;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .agent-card:hover, .agent-card.active {
+      border-color: var(--gold-bd);
+      background: var(--gold-bg);
+    }
+    .agent-n { font-family: var(--mono); font-size: 9px; color: var(--ink4); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 8px; }
+    .agent-card h3 { font-family: var(--display); font-size: 17px; font-weight: 600; font-style: italic; margin-bottom: 6px; }
+    .agent-card p { font-size: 12px; color: var(--ink3); line-height: 1.5; font-family: var(--mono); }
+
+    /* ─── Rank ─── */
+    .rank-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .rank-n {
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--ink4);
+      width: 28px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rank-n.gold { color: var(--gold); }
+    .rank-n.silver { color: #888; }
+    .rank-n.bronze { color: #a0672a; }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-score { font-family: var(--mono); font-size: 11px; color: var(--ink3); flex-shrink: 0; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 960px) {
+      body { grid-template-columns: 1fr; overflow: auto; }
+      .sidebar { height: auto; position: static; }
+      .main { height: auto; }
+      .grid2, .grid3, .formgrid { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 28px; }
+      .content { padding: 24px 20px; }
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--paper3); border-radius: 999px; }
+
+    .num { -moz-appearance: textfield; }
+    .num::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin .9s linear infinite; display: inline-block; }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Sidebar ─── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <p class="brand-eyebrow">Result Management</p>
+      <h1><em>Agentic</em><br>Result System</h1>
+      <p>Parser · Fetcher · Analysis · Report — one unified pipeline.</p>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-label">Views</p>
+      <button class="navbtn active" data-view="query"><span class="nav-ico">⌕</span>Query Studio</button>
+      <button class="navbtn" data-view="agents"><span class="nav-ico">◈</span>Agent Pages</button>
+      <button class="navbtn" data-view="students"><span class="nav-ico">◉</span>Students</button>
+      <button class="navbtn" data-view="data"><span class="nav-ico">⊕</span>Data Lab</button>
+      <button class="navbtn" data-view="analytics"><span class="nav-ico">≋</span>Analytics</button>
+      <button class="navbtn" data-view="history"><span class="nav-ico">◷</span>History</button>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav-group-label">Pipeline</p>
+      <button class="agentbtn active" data-agent="query_parser"><span class="dot"></span>Query Parser</button>
+      <button class="agentbtn" data-agent="data_fetcher"><span class="dot"></span>Data Fetcher</button>
+      <button class="agentbtn" data-agent="analysis_agent"><span class="dot"></span>Analysis Agent</button>
+      <button class="agentbtn" data-agent="report_agent"><span class="dot"></span>Report Agent</button>
+    </div>
+
+    <div class="status-panel">
+      <p class="status-label">System Status</p>
+      <div class="stat-row"><span>Connection</span><span id="statusText">Checking…</span></div>
+      <div class="stat-row"><span>Records</span><span id="recordCount">—</span></div>
+      <div class="stat-row"><span>Students</span><span id="studentCount">—</span></div>
+      <div class="stat-row"><span>Semesters</span><span id="semesterText">—</span></div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─── -->
+  <main class="main">
+    <div class="topbar" id="topNav"></div>
+
+    <div class="content">
+
+      <!-- Query Studio -->
+      <section id="panel-query" class="panel active">
+        <div class="hero">
+          <p class="hero-kicker">Pipeline Interface</p>
+          <h2>Query Studio</h2>
+          <p>Ask anything in plain English. The pipeline parses, fetches, analyses, and reports — all in one response.</p>
+        </div>
+        <div class="card query-box" style="margin-bottom:22px">
+          <div class="query-row">
+            <input id="queryInput" class="input" placeholder="e.g. Show marks of Alice in semester 2">
+            <button id="runQueryBtn" class="btn">RUN QUERY</button>
+          </div>
+          <div class="chips">
+            <button class="chip" data-q="Show marks of Alice in semester 2">Marks · Alice S2</button>
+            <button class="chip" data-q="What is GPA of S001">GPA · S001</button>
+            <button class="chip" data-q="Compare Alice and Bob">Compare</button>
+            <button class="chip" data-q="Who failed in semester 1">Failed · S1</button>
+            <button class="chip" data-q="Analyze trend for Diana">Trend · Diana</button>
+            <button class="chip" data-q="Predict next semester for Eve">Predict · Eve</button>
+            <button class="chip" data-q="Top 3 performers in semester 3">Top 3 · S3</button>
+          </div>
+        </div>
+        <div class="stack" id="queryOut"></div>
+      </section>
+
+      <!-- Agent Pages -->
+      <section id="panel-agents" class="panel">
+        <div class="hero">
+          <p class="hero-kicker">Pipeline Stages</p>
+          <h2>Agent Pages</h2>
+          <p>Inspect each stage of the pipeline from the latest query run.</p>
+        </div>
+        <div class="auto-grid" id="agentCards" style="margin-bottom:22px"></div>
+        <div class="card">
+          <h3 class="card-title" id="agentTitle">Latest Agent Output</h3>
+          <div id="agentBody"><div class="empty">Run a query to inspect the pipeline.</div></div>
+        </div>
+      </section>
+
+      <!-- Students -->
+      <section id="panel-students" class="panel">
+        <div class="hero">
+          <p class="hero-kicker">Enrolled Learners</p>
+          <h2>Students</h2>
+          <p>Browse student cards and jump straight into marks, trend, or GPA queries.</p>
+        </div>
+        <div class="auto-grid" id="studentCards" style="margin-bottom:24px"></div>
+        <div class="card">
+          <h3 class="card-title">All Records</h3>
+          <div class="scroll" id="recordTable"></div>
+        </div>
+      </section>
+
+      <!-- Data Lab -->
+      <section id="panel-data" class="panel">
+        <div class="hero">
+          <p class="hero-kicker">Dataset Management</p>
+          <h2>Data Lab</h2>
+          <p>Add a student semester with multiple subjects — records merge into the live dataset immediately.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Add Student Semester</h3>
+          <div class="formgrid">
+            <input id="studentId" class="input" placeholder="Student ID">
+            <input id="studentName" class="input" placeholder="Name">
+            <input id="studentCourse" class="input" placeholder="Course">
+            <input id="studentSemester" class="input num" type="number" min="1" value="1" placeholder="Semester">
+          </div>
+          <p class="sect-label">Subjects &amp; Marks</p>
+          <div id="subjectRows"></div>
+          <div class="chips" style="margin-top:14px">
+            <button id="addSubjectBtn" class="btn2">+ Add Subject</button>
+            <button id="saveStudentBtn" class="btn">Save Records</button>
+          </div>
+          <div id="formMsg" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- Analytics -->
+      <section id="panel-analytics" class="panel">
+        <div class="hero">
+          <p class="hero-kicker">Cohort Intelligence</p>
+          <h2>Analytics</h2>
+          <p>Leaderboard, subject performance, cohort metrics, failures, and progression — all live from the backend.</p>
+        </div>
+        <div class="grid2" style="margin-bottom:18px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--rule)">
+              <span style="font-family:var(--display);font-size:18px;font-weight:600;font-style:italic">Leaderboard</span>
+              <div class="chips" id="leaderTabs"></div>
+            </div>
+            <div id="leaderList"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Subject Performance</h3>
+            <div id="subjectStats"></div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:18px">
+          <div class="card">
+            <h3 class="card-title">Cohort Snapshot</h3>
+            <div class="grid3" id="metricGrid"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Failures by Semester</h3>
+            <div id="failureStats"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Semester Progression</h3>
+          <div class="auto-grid" id="trendGrid"></div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section id="panel-history" class="panel">
+        <div class="hero">
+          <p class="hero-kicker">Query Log</p>
+          <h2>History</h2>
+          <p>Queries that have moved through the pipeline this session.</p>
+        </div>
+        <div class="stack" id="historyCards"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const API = "http://localhost:8000";
+      const views = ["query","agents","students","data","analytics","history"];
+      const state = { view:"query", agent:"query_parser", health:null, agents:[], students:[], records:[], analytics:null, history:[], latest:null, leaderSem:1 };
+      const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+      const byId = id => document.getElementById(id);
+      const avg = arr => arr.reduce((a,b)=>a+b,0)/arr.length;
+      const f1 = v => Number(v||0).toFixed(1);
+      const f2 = v => Number(v||0).toFixed(2);
+
+      async function api(path, options={}) {
+        const res = await fetch(API + path, { headers:{"Content-Type":"application/json",...(options.headers||{})}, ...options });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        return data;
+      }
+
+      // ─── Nav ───────────────────────────────────────
+      function topNav() {
+        byId("topNav").innerHTML = views.map(v =>
+          `<button class="pill ${state.view===v?"active":""}" data-view="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`
+        ).join("");
+        document.querySelectorAll(".pill[data-view]").forEach(b => b.onclick = () => switchView(b.dataset.view));
+      }
+
+      function switchView(view) {
+        state.view = view; topNav();
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        byId("panel-" + view).classList.add("active");
+        document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.view===view));
+        if (view === "agents") renderAgentFocus();
+      }
+
+      // ─── Status ────────────────────────────────────
+      function renderHealth() {
+        if (!state.health) return;
+        byId("recordCount").textContent = state.health.records;
+        byId("studentCount").textContent = state.health.students;
+        byId("semesterText").textContent = (state.health.semesters||[]).join(", ");
+      }
+
+      // ─── Helpers ───────────────────────────────────
+      function heading(data) {
+        if (data.student_name && data.student_id) return `${data.student_name} (${data.student_id})`;
+        if (data.type === "compare") return `${data.student1.name} vs ${data.student2.name}`;
+        return data.type || "Result";
+      }
+
+      function metric(label, value) {
+        return `<div class="metric"><div class="k">${esc(label)}</div><div class="v">${esc(value)}</div></div>`;
+      }
+
+      function barRow(label, value, max=100, warn=false) {
+        const pct = Math.min(100, Math.max(0, (Number(value)/max)*100));
+        return `<div class="bar-wrap"><div class="bar-row"><span class="bar-lbl">${esc(label)}</span><span class="bar-val">${f1(value)}</span></div><div class="bar"><span class="fill ${warn?"fill-warn":""}" style="width:${pct}%"></span></div></div>`;
+      }
+
+      // ─── Query result ──────────────────────────────
+      function renderQuery() {
+        const out = byId("queryOut"), pipe = state.latest;
+        if (!pipe) { out.innerHTML = `<div class="empty">Run a query above to see results here.</div>`; return; }
+        const data = pipe.analysis || {};
+        if (data.error) {
+          out.innerHTML = `<div class="card"><div class="result-hd"><div><h3>Pipeline Error</h3></div><span class="tag tag-err">Failed</span></div><p style="color:var(--ink3);font-size:13px;font-family:var(--mono)">${esc(data.error)}</p></div>`;
+          return;
+        }
+
+        let metricsHtml = "", detailsHtml = "";
+
+        if (data.type === "marks") {
+          metricsHtml = metric("Average", f1(data.average_marks)) + metric("Passed", `${data.pass_count}/${data.total_count}`) + metric("Course", data.course || "—");
+          detailsHtml = `<div class="scroll" style="margin-top:16px"><table><tr><th>Semester</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Status</th></tr>${(data.results||[]).map(r=>`<tr><td>${r.semester}</td><td>${esc(r.subject)}</td><td>${f1(r.marks)}</td><td>${esc(r.grade)}</td><td><span class="tag ${r.status==="Pass"?"tag-ok":"tag-err"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div>`;
+        } else if (data.type === "gpa") {
+          metricsHtml = metric("GPA", f2(data.gpa)) + metric("Cleared", `${data.subjects_cleared}/${data.total_subjects}`) + metric("Semesters", Object.keys(data.semester_gpas||{}).length);
+          detailsHtml = `<div class="scroll" style="margin-top:16px"><table><tr><th>Semester</th><th>GPA</th></tr>${Object.keys(data.semester_gpas||{}).sort((a,b)=>Number(a)-Number(b)).map(k=>`<tr><td>${k}</td><td style="font-family:var(--mono);font-weight:500">${f2(data.semester_gpas[k])}</td></tr>`).join("")}</table></div>`;
+        } else if (data.type === "compare") {
+          const s1 = data.student1, s2 = data.student2;
+          metricsHtml = metric("Winner", data.winner) + metric(s1.name + " GPA", f2(s1.gpa)) + metric(s2.name + " GPA", f2(s2.gpa));
+
+          // Main stats table
+          const statsTable = `<div class="scroll" style="margin-top:16px">
+            <table>
+              <tr><th>Metric</th><th>${esc(s1.name)}</th><th>${esc(s2.name)}</th></tr>
+              <tr><td>GPA</td><td style="font-family:var(--mono);font-weight:500">${f2(s1.gpa)}</td><td style="font-family:var(--mono);font-weight:500">${f2(s2.gpa)}</td></tr>
+              <tr><td>Average Marks</td><td>${f1(s1.avg_marks)}</td><td>${f1(s2.avg_marks)}</td></tr>
+              <tr><td>Pass Rate</td><td>${f1(s1.pass_rate)}%</td><td>${f1(s2.pass_rate)}%</td></tr>
+              <tr><td>Trend Slope</td>
+                <td><span class="tag ${(s1.slope||0)>=0?'tag-ok':'tag-err'}" style="font-size:9px">${(s1.slope||0)>=0?'+':''}${f2(s1.slope)}</span></td>
+                <td><span class="tag ${(s2.slope||0)>=0?'tag-ok':'tag-err'}" style="font-size:9px">${(s2.slope||0)>=0?'+':''}${f2(s2.slope)}</span></td>
+              </tr>
+            </table></div>`;
+
+          // Semester progression bars — sort string keys numerically
+          const semKeys = Object.keys(s1.sem_avg || {}).sort((a,b) => Number(a)-Number(b));
+          const semBars = semKeys.length ? `
+            <div style="margin-top:18px">
+              <p class="sect-label">Semester Progression</p>
+              ${semKeys.map(k => {
+                const v1 = s1.sem_avg[k] || 0, v2 = s2.sem_avg[k] || 0;
+                const p1 = Math.min(100,Math.max(0,v1)), p2 = Math.min(100,Math.max(0,v2));
+                const leader = v1>v2 ? `<span class="tag tag-ok" style="font-size:8px">${esc(s1.name)}</span>` : v2>v1 ? `<span class="tag tag-ok" style="font-size:8px">${esc(s2.name)}</span>` : `<span class="tag" style="font-size:8px">Tied</span>`;
+                return `<div style="margin-bottom:14px">
+                  <div class="bar-row"><span class="bar-lbl">Semester ${k}</span>${leader}</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px">
+                    <div>
+                      <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);margin-bottom:3px">${esc(s1.name)}: ${v1}</div>
+                      <div class="bar"><span class="fill" style="width:${p1}%"></span></div>
+                    </div>
+                    <div>
+                      <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);margin-bottom:3px">${esc(s2.name)}: ${v2}</div>
+                      <div class="bar"><span class="fill" style="width:${p2}%"></span></div>
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>` : '';
+
+          // Subject wins table
+          const sw = data.sub_wins || {};
+          const subDetail = (sw.detail || []);
+          const subTable = subDetail.length ? `
+            <div style="margin-top:18px">
+              <p class="sect-label">Subject Head-to-Head</p>
+              <div style="display:flex;gap:10px;margin-bottom:12px">
+                <span class="tag tag-ok">${esc(s1.name)}: ${sw.student1||0} wins</span>
+                <span class="tag tag-err">${esc(s2.name)}: ${sw.student2||0} wins</span>
+                <span class="tag">${sw.tied||0} tied</span>
+              </div>
+              <div class="scroll"><table>
+                <tr><th>Subject</th><th>${esc(s1.name)}</th><th>${esc(s2.name)}</th><th>Edge</th></tr>
+                ${subDetail.map(d => {
+                  const w = d.winner==='student1' ? `<span class="tag tag-ok" style="font-size:8px">${esc(s1.name)}</span>` : d.winner==='student2' ? `<span class="tag tag-err" style="font-size:8px">${esc(s2.name)}</span>` : `<span class="tag" style="font-size:8px">—</span>`;
+                  return `<tr><td>${esc(d.subject)}</td><td style="font-family:var(--mono)">${f1(d.s1_avg)}</td><td style="font-family:var(--mono)">${f1(d.s2_avg)}</td><td>${w}</td></tr>`;
+                }).join('')}
+              </table></div>
+            </div>` : '';
+
+          detailsHtml = statsTable + semBars + subTable;
+        } else if (data.type === "trend") {
+          metricsHtml = metric("Direction", data.direction) + metric("Latest Avg", f1(data.latest_average)) + metric("Slope", f2(data.slope));
+          detailsHtml = `<div style="margin-top:16px">${Object.keys(data.semester_avg||{}).sort((a,b)=>Number(a)-Number(b)).map(k=>barRow(`Semester ${k}`, data.semester_avg[k])).join("")}</div>`;
+        } else if (data.type === "failed_students") {
+          metricsHtml = metric("Failed", data.total||0) + metric("Failed Subjects", data.total_failed_subjects||0) + metric("Semester", data.semester);
+          detailsHtml = data.students && data.students.length
+            ? `<div class="scroll" style="margin-top:16px"><table><tr><th>Student</th><th>Failed Subjects</th><th>Subjects</th></tr>${data.students.map(s=>`<tr><td>${esc(s.name)}</td><td><span class="tag tag-err">${s.failed_subjects}</span></td><td style="color:var(--ink3);font-size:12px">${esc(s.failed_in)}</td></tr>`).join("")}</table></div>`
+            : `<div class="empty" style="margin-top:16px">No failed students found for this semester.</div>`;
+        } else if (data.type === "top_performers") {
+          metricsHtml = metric("Semester", data.semester) + metric("Listed", (data.students||[]).length) + metric("Top Score", (data.students||[]).length ? f1(data.students[0].avg_marks) : "—");
+          const ranks = ["gold","silver","bronze"];
+          detailsHtml = `<div style="margin-top:16px">${(data.students||[]).map((s,i)=>`<div class="rank-row"><span class="rank-n ${ranks[i]||""}">${i+1}</span><div class="rank-info"><div class="rank-name">${esc(s.name)}</div><div class="bar"><span class="fill" style="width:${Math.min(100,Number(s.avg_marks))}%"></span></div></div><span class="rank-score">${f1(s.avg_marks)}</span></div>`).join("")}</div>`;
+        } else if (data.type === "prediction") {
+          metricsHtml = metric("Predicted", f1(data.predicted_next)) + metric("Grade", data.predicted_grade) + metric("Status", data.predicted_status);
+          detailsHtml = `<div style="margin-top:16px">${Object.keys(data.past_semesters||{}).sort((a,b)=>Number(a)-Number(b)).map(k=>barRow(`Semester ${k}`, data.past_semesters[k])).join("")}<div class="mini" style="margin-top:12px">Forecast: <strong>${f1(data.predicted_next)}</strong> — ${esc(data.predicted_grade)} / ${esc(data.predicted_status)}</div></div>`;
+        } else {
+          detailsHtml = `<div style="margin-top:16px"><div class="report">${esc(JSON.stringify(data,null,2))}</div></div>`;
+        }
+
+        const insights = (data.insights||[]).length
+          ? data.insights.map(t=>`<div class="mini">${esc(t)}</div>`).join("")
+          : `<div class="empty">No insights returned.</div>`;
+        const recs = (data.recommendations||[]).length
+          ? data.recommendations.map(t=>`<div class="mini">${esc(t)}</div>`).join("")
+          : `<div class="empty">No recommendations returned.</div>`;
+
+        out.innerHTML = `
+          <div class="card">
+            <div class="result-hd">
+              <div>
+                <h3>${esc(heading(data))}</h3>
+                <div class="result-intent">Intent: <span>${esc(pipe.parsed.intent)}</span></div>
+              </div>
+              <span class="tag tag-ok">Pipeline OK</span>
+            </div>
+            <div class="grid3" style="margin-bottom:16px">${metricsHtml}</div>
+            ${detailsHtml}
+          </div>
+          <div class="grid2" style="margin-top:18px">
+            <div class="card"><h3 class="card-title">Insights</h3><div class="stack">${insights}</div></div>
+            <div class="card"><h3 class="card-title">Recommendations</h3><div class="stack">${recs}</div></div>
+          </div>`;
+      }
+
+      // ─── Agents ────────────────────────────────────
+      function renderAgentCards() {
+        const nums = {query_parser:"01",data_fetcher:"02",analysis_agent:"03",report_agent:"04"};
+        byId("agentCards").innerHTML = state.agents.map(a => `
+          <div class="agent-card ${state.agent===(a.id||a.name)?"active":""}" data-agent="${esc(a.id||a.name)}">
+            <div class="agent-n">Agent ${nums[a.id||a.name]||"—"}</div>
+            <h3>${esc(a.name)}</h3>
+            <p>${esc(a.role)}</p>
+            ${(a.highlights||[]).length ? `<div class="stack" style="margin-top:12px">${a.highlights.map(h=>`<div class="mini" style="font-size:11px">${esc(h)}</div>`).join("")}</div>` : ""}
+          </div>`).join("");
+        document.querySelectorAll(".agent-card[data-agent]").forEach(el =>
+          el.onclick = () => { state.agent = el.dataset.agent; renderAgentCards(); renderAgentFocus(); }
+        );
+      }
+
+      function renderAgentFocus() {
+        const map = {
+          query_parser: ["Query Parser Output", state.latest ? JSON.stringify(state.latest.parsed,null,2) : ""],
+          data_fetcher: ["Data Fetcher Output", state.latest ? JSON.stringify(state.latest.fetched,null,2) : ""],
+          analysis_agent: ["Analysis Agent Output", state.latest ? JSON.stringify(state.latest.analysis,null,2) : ""],
+          report_agent: ["Report Agent Output", state.latest ? state.latest.report : ""]
+        };
+        byId("agentTitle").textContent = map[state.agent][0];
+        byId("agentBody").innerHTML = state.latest
+          ? `<div class="report">${esc(map[state.agent][1])}</div>`
+          : `<div class="empty">Run a query to inspect this agent.</div>`;
+      }
+
+      // ─── Students ──────────────────────────────────
+      function renderStudents() {
+        byId("studentCards").innerHTML = state.students.length
+          ? state.students.map(s => `
+              <div class="student-card">
+                <div class="s-name">${esc(s.name)}</div>
+                <div class="s-id">${esc(s.id)} · ${esc(s.course)}</div>
+                <div class="s-score">${f1(s.avg_marks)}</div>
+                <div class="s-sub">avg. marks · ${s.passed}/${s.total} passed · S${(s.semesters||[]).join(",")}</div>
+                <div class="divider"></div>
+                <div class="chips">
+                  <button class="chip" data-query="Show marks of ${s.name}">Marks</button>
+                  <button class="chip" data-query="Analyze trend for ${s.name}">Trend</button>
+                  <button class="chip" data-query="What is GPA of ${s.id}">GPA</button>
+                </div>
+              </div>`).join("")
+          : `<div class="empty">No students found.</div>`;
+
+        document.querySelectorAll("[data-query]").forEach(b =>
+          b.onclick = async () => { byId("queryInput").value = b.dataset.query; switchView("query"); await runQuery(b.dataset.query); }
+        );
+
+        byId("recordTable").innerHTML = state.records.length
+          ? `<table>
+              <tr><th>ID</th><th>Name</th><th>Course</th><th>Sem</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Status</th></tr>
+              ${state.records.map(r=>`<tr>
+                <td style="font-family:var(--mono);font-size:10px;color:var(--ink4)">${esc(r.student_id)}</td>
+                <td>${esc(r.name)}</td><td>${esc(r.course)}</td><td>${r.semester}</td>
+                <td>${esc(r.subject)}</td>
+                <td style="font-family:var(--mono)">${f1(r.marks)}</td>
+                <td>${esc(r.grade)}</td>
+                <td><span class="tag ${r.status==="Pass"?"tag-ok":"tag-err"}">${esc(r.status)}</span></td>
+              </tr>`).join("")}
+            </table>`
+          : `<div class="empty">No records loaded.</div>`;
+      }
+
+      // ─── Analytics ─────────────────────────────────
+      function leaderboardRows(sem) {
+        const rows = state.records.filter(r=>Number(r.semester)===Number(sem)), map = {};
+        rows.forEach(r=>{ if (!map[r.student_id]) map[r.student_id]={name:r.name,marks:[]}; map[r.student_id].marks.push(Number(r.marks)); });
+        return Object.entries(map).map(([id,v])=>({id,name:v.name,average:avg(v.marks)})).sort((a,b)=>b.average-a.average);
+      }
+
+      function renderAnalytics() {
+        if (!state.analytics) return;
+        const sems = state.analytics.semesters || [];
+
+        byId("leaderTabs").innerHTML = sems.map(s =>
+          `<button class="chip ${state.leaderSem===s?"active":""}" data-sem="${s}">S${s}</button>`).join("");
+        document.querySelectorAll("[data-sem]").forEach(b =>
+          b.onclick = () => { state.leaderSem = Number(b.dataset.sem); renderAnalytics(); }
+        );
+
+        const ranks = ["gold","silver","bronze"];
+        const leaders = leaderboardRows(state.leaderSem);
+        byId("leaderList").innerHTML = leaders.length
+          ? leaders.map((r,i)=>`<div class="rank-row">
+              <span class="rank-n ${ranks[i]||""}">${i+1}</span>
+              <div class="rank-info">
+                <div class="rank-name">${esc(r.name)}</div>
+                <div class="bar"><span class="fill" style="width:${Math.min(100,r.average)}%"></span></div>
+              </div>
+              <span class="rank-score">${f1(r.average)}</span>
+            </div>`).join("")
+          : `<div class="empty">No data for this semester.</div>`;
+
+        byId("subjectStats").innerHTML = Object.entries(state.analytics.subject_stats||{}).map(([sub,st])=>
+          `<div class="bar-wrap"><div class="bar-row"><span class="bar-lbl">${esc(sub)}</span><span class="bar-val">${f1(st.average)} · ${f1(st.pass_rate)}%</span></div><div class="bar"><span class="fill" style="width:${Math.min(100,Number(st.average))}%"></span></div></div>`
+        ).join("");
+
+        byId("metricGrid").innerHTML =
+          metric("Students", state.analytics.total_students) +
+          metric("Records", state.analytics.total_records) +
+          metric("Pass Rate", `${f1(state.analytics.overall_pass_rate)}%`);
+
+        byId("failureStats").innerHTML = Object.entries(state.analytics.failures_by_semester||{}).length
+          ? Object.entries(state.analytics.failures_by_semester).map(([s,t])=>
+              `<div class="bar-wrap"><div class="bar-row"><span class="bar-lbl">Semester ${s}</span><span class="bar-val" style="color:var(--red)">${t} fail${t!==1?"s":""}</span></div><div class="bar"><span class="fill fill-warn" style="width:${Math.min(100,Number(t)*18)}%"></span></div></div>`
+            ).join("")
+          : `<div class="empty">No failures recorded.</div>`;
+
+        byId("trendGrid").innerHTML = (state.analytics.student_trends||[]).map(st=>`
+          <div class="card">
+            <div style="font-family:var(--display);font-size:17px;font-weight:600;font-style:italic;margin-bottom:2px">${esc(st.name)}</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);margin-bottom:14px">${esc(st.student_id)}</div>
+            ${Object.entries(st.semester_avg||{}).map(([s,v])=>barRow(`S${s}`,v)).join("")}
+          </div>`).join("");
+      }
+
+      // ─── History ───────────────────────────────────
+      const intentIcon = {marks:"§",gpa:"Σ",compare:"≠",trend:"∂",failed_students:"⚠",top_performers:"★",prediction:"∞"};
+      function renderHistory() {
+        byId("historyCards").innerHTML = state.history.length
+          ? state.history.map((h,i)=>`
+              <div class="history-row">
+                <div class="hist-num">${String(i+1).padStart(2,"0")}</div>
+                <div>
+                  <div class="hist-q">${esc(h.query)}</div>
+                  <div class="hist-ts">${esc(h.ts||"—")}</div>
+                </div>
+                <span class="tag ${h.ok?"tag-ok":"tag-err"}">${intentIcon[h.intent]||"?"} ${esc(h.intent)}</span>
+              </div>`).join("")
+          : `<div class="empty">No history yet. Run a query to begin.</div>`;
+      }
+
+      // ─── Data Lab ──────────────────────────────────
+      function subjRow(subject="", marks="") {
+        const div = document.createElement("div");
+        div.className = "subjectrow";
+        div.innerHTML = `<input class="input subject-name" placeholder="Subject name" value="${esc(subject)}">
+          <input class="input num subject-marks" type="number" min="0" max="100" step="0.1" value="${esc(marks)}" placeholder="Marks">
+          <button class="btn2" type="button">Remove</button>`;
+        div.querySelector("button").onclick = () => div.remove();
+        return div;
+      }
+
+      function seedRows() {
+        const w = byId("subjectRows"); w.innerHTML = "";
+        ["Mathematics","Physics","Programming","Networks","Statistics"].forEach(s => w.appendChild(subjRow(s,"")));
+      }
+
+      function formMsg(text, type) {
+        const el = byId("formMsg"); el.textContent = text; el.className = `msg show ${type}`;
+      }
+
+      async function saveStudent() {
+        const subjects = [...document.querySelectorAll("#subjectRows .subjectrow")].map(r=>({
+          subject: r.querySelector(".subject-name").value.trim(),
+          marks: Number(r.querySelector(".subject-marks").value)
+        })).filter(r => r.subject && !Number.isNaN(r.marks));
+
+        const payload = {
+          student_id: byId("studentId").value.trim(),
+          name: byId("studentName").value.trim(),
+          course: byId("studentCourse").value.trim() || "CS",
+          semester: Number(byId("studentSemester").value || 1),
+          subjects
+        };
+        try {
+          const res = await api("/api/students", {method:"POST", body:JSON.stringify(payload)});
+          formMsg(res.message || "Records saved.", "ok");
+          await refresh();
+          byId("queryInput").value = `Show marks of ${payload.name}`;
+        } catch(e) { formMsg(e.message, "err"); }
+      }
+
+      // ─── Query runner ──────────────────────────────
+      async function runQuery(q) {
+        const query = (q || byId("queryInput").value).trim(); if (!query) return;
+        const btn = byId("runQueryBtn");
+        btn.disabled = true; btn.innerHTML = `<span class="spin">◌</span> Running…`;
+        byId("queryOut").innerHTML = `<div class="card" style="display:flex;align-items:center;gap:10px;color:var(--ink4);font-family:var(--mono);font-size:12px"><span class="spin">◌</span> Running pipeline…</div>`;
+        try {
+          state.latest = await api("/api/query", {method:"POST", body:JSON.stringify({query})});
+        } catch(e) {
+          state.latest = {parsed:{intent:"error"}, fetched:{error:e.message}, analysis:{error:e.message}, report:e.message};
+        }
+        btn.disabled = false; btn.textContent = "RUN QUERY";
+        renderQuery(); renderAgentFocus(); await loadHistory();
+      }
+
+      // ─── Loaders ───────────────────────────────────
+      async function loadHealth()    { state.health    = await api("/api/health");          renderHealth(); }
+      async function loadAgents()    { state.agents    = await api("/api/agents");          renderAgentCards(); renderAgentFocus(); }
+      async function loadStudents()  { state.students  = await api("/api/students");
+                                       state.records   = await api("/api/student-records"); renderStudents(); }
+      async function loadAnalytics() { state.analytics = await api("/api/analytics");
+                                       if (!(state.analytics.semesters||[]).includes(state.leaderSem))
+                                         state.leaderSem = (state.analytics.semesters||[1])[0];
+                                       renderAnalytics(); }
+      async function loadHistory()   { state.history   = await api("/api/history");         renderHistory(); }
+      async function refresh()       { await Promise.all([loadHealth(), loadStudents(), loadAnalytics(), loadHistory()]); }
+
+      // ─── Init ──────────────────────────────────────
+      async function init() {
+        topNav();
+        document.querySelectorAll(".navbtn").forEach(b => b.onclick = () => switchView(b.dataset.view));
+        document.querySelectorAll(".agentbtn").forEach(b => b.onclick = () => {
+          state.agent = b.dataset.agent;
+          document.querySelectorAll(".agentbtn").forEach(x => x.classList.toggle("active", x.dataset.agent===state.agent));
+          switchView("agents"); renderAgentFocus();
+        });
+        byId("runQueryBtn").onclick = () => runQuery();
+        byId("queryInput").addEventListener("keydown", e => { if (e.key==="Enter") runQuery(); });
+        document.querySelectorAll(".chip[data-q]").forEach(b => b.onclick = () => { byId("queryInput").value = b.dataset.q; runQuery(b.dataset.q); });
+        byId("addSubjectBtn").onclick = () => byId("subjectRows").appendChild(subjRow("",""));
+        byId("saveStudentBtn").onclick = saveStudent;
+        seedRows();
+
+        try {
+          state.health = await api("/api/health");
+          byId("statusText").innerHTML = `<span class="live-dot"></span>Live`;
+        } catch {
+          byId("statusText").textContent = "Offline";
+          byId("queryOut").innerHTML = `<div class="empty">Start <span style="font-family:var(--mono);color:var(--gold)">python api.py</span> first, then reload.</div>`;
+          return;
+        }
+        await Promise.all([loadHealth(), loadAgents(), loadStudents(), loadAnalytics(), loadHistory()]);
+        byId("queryInput").value = "Show marks of Alice in semester 2";
+        await runQuery("Show marks of Alice in semester 2");
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
